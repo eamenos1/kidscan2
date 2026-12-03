@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Can! 2 - English Adventure</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js per a efectes de so -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        * {
+            text-transform: uppercase;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .btn-kid {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-kid:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-kid:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2.5s infinite ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- HEADER SUPERIOR -->
+    <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-30 border-b-4 border-amber-300">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-500 flex items-center justify-center text-white text-2xl shadow-md group-hover:scale-105 transition-transform font-display font-bold">
+                    KC2
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 leading-none tracking-tight">
+                        Kids Can! <span class="text-rose-500">2</span>
+                    </h1>
+                    <p class="text-xs font-bold text-slate-500 hidden sm:block">2n de Primària • Temari Oficial</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-inner">
+                    <span class="text-xl">⭐</span>
+                    <span id="total-stars-display" class="font-display font-bold text-amber-800 text-lg">0 / 24</span>
+                </div>
+                <button onclick="openTrophiesModal()" class="btn-kid bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🏆</span>
+                    <span class="hidden sm:inline">Trofeus</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTINGUT PRINCIPAL -->
+    <main id="app-container" class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+    </main>
+
+    <!-- MODAL DE TROFEUS -->
+    <div id="trophies-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-4 border-purple-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-2xl font-bold text-purple-700 flex items-center gap-2">
+                    <span>🏆</span> Sala de Trofeus Kids Can! 2
+                </h2>
+                <button onclick="closeTrophiesModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+            <p class="text-slate-600 text-sm mb-4">
+                Completa el <strong>Repte de la Unitat (Quiz)</strong> de cada tema per aconseguir 3 estrelles i desbloquejar totes les medalles!
+            </p>
+            <div id="trophies-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            </div>
+            <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+                <button onclick="resetProgress()" class="text-xs text-rose-500 hover:underline font-bold">
+                    Reiniciar progrés
+                </button>
+                <button onclick="closeTrophiesModal()" class="btn-kid bg-purple-600 text-white px-6 py-2 rounded-2xl font-bold">
+                    Tancar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GRAMMAR CHEAT SHEET -->
+    <div id="cheatsheet-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-4 border-sky-300 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h2 id="cheatsheet-title" class="text-2xl font-bold text-sky-700 flex items-center gap-2">
+                    <span>📖</span> Key Structures
+                </h2>
+                <button onclick="closeCheatSheet()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+            <p class="text-slate-600 text-sm mb-4">
+                Fes clic a qualsevol estructura del llibre per escoltar-ne la pronunciació en anglès (<strong>en-GB</strong>):
+            </p>
+            <div id="cheatsheet-list" class="space-y-2.5 mb-6">
+            </div>
+            <div class="text-right">
+                <button onclick="closeCheatSheet()" class="btn-kid bg-sky-500 text-white px-6 py-2 rounded-2xl font-bold">
+                    Entesos! 👍
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓ -->
+    <div id="toast-message" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base flex items-center gap-2">
+            <span id="toast-icon">🔊</span>
+            <span id="toast-text">Missatge</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DADES EXACTES DEL SYLLABUS KIDS CAN! 2 (SEGONA IMATGE)
+        // ==========================================
+        const UNITS_DATA = [
+            {
+                id: "S",
+                badgeText: "S",
+                title: "What makes you curious?",
+                subtitle: "Starter Unit • Benvinguda",
+                bgGradient: "from-pink-500 to-fuchsia-600",
+                borderColor: "border-pink-300",
+                badgeIcon: "🔍",
+                trophyName: "Curious Explorer",
+                keyStructures: [
+                    { en: "Who's that? That's my cousin.", ca: "Qui és aquell/a? És el meu cosí / la meva cosina." },
+                    { en: "How old are you? I'm seven.", ca: "Quants anys tens? En tinc set." },
+                    { en: "What day is it today? It's Monday.", ca: "Quin dia és avui? És dilluns." }
+                ],
+                vocabulary: [
+                    { en: "cousin", ca: "cosí / cosina", emoji: "🧒", category: "key", example: "Who's that? That's my cousin." },
+                    { en: "aunt", ca: "tieta", emoji: "👩", category: "key", example: "That's my aunt." },
+                    { en: "uncle", ca: "tiet", emoji: "🧔", category: "key", example: "That's my uncle." },
+                    { en: "hello", ca: "hola (salutacions)", emoji: "👋", category: "key", example: "Hello! How are you?" },
+                    { en: "eleven", ca: "onze (11)", emoji: "1️⃣1️⃣", category: "key", example: "I've got eleven pencils." },
+                    { en: "twelve", ca: "dotze (12)", emoji: "1️⃣2️⃣", category: "key", example: "There are twelve months." },
+                    { en: "fifteen", ca: "quinze (15)", emoji: "1️⃣5️⃣", category: "key", example: "Number fifteen." },
+                    { en: "twenty", ca: "vint (20)", emoji: "2️⃣0️⃣", category: "key", example: "Count from eleven to twenty." },
+                    { en: "Monday", ca: "dilluns", emoji: "📅", category: "key", example: "What day is it today? It's Monday." },
+                    { en: "Wednesday", ca: "dimecres", emoji: "🗓️", category: "cross", example: "Today is Wednesday." },
+                    { en: "Friday", ca: "divendres", emoji: "🎉", category: "cross", example: "I'm happy on Friday!" },
+                    { en: "Sunday", ca: "diumenge", emoji: "☀️", category: "cross", example: "Sunday is the weekend." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "1",
+                badgeText: "1",
+                title: "Where can you learn at school?",
+                subtitle: "Unit 1 • L'Escola i Preposicions",
+                bgGradient: "from-red-500 to-rose-600",
+                borderColor: "border-red-300",
+                badgeIcon: "🏫",
+                trophyName: "School Explorer",
+                keyStructures: [
+                    { en: "He's / She's in the gym.", ca: "Ell / Ella és al gimnàs." },
+                    { en: "He / She isn't in the library.", ca: "Ell / Ella no és a la biblioteca." },
+                    { en: "Is he / she next to the cupboard? Yes, he / she is. / No, he / she isn't.", ca: "És ell/ella al costat de l'armari? Sí / No." },
+                    { en: "Can I come in, please?", ca: "Functional language: Puc entrar, si us plau?" }
+                ],
+                vocabulary: [
+                    { en: "classroom", ca: "aula / classe", emoji: "🏫", category: "key", example: "We learn in the classroom." },
+                    { en: "computer room", ca: "aula d'informàtica", emoji: "💻", category: "key", example: "He's in the computer room." },
+                    { en: "corridor", ca: "passadís", emoji: "🚪", category: "key", example: "Walk in the corridor." },
+                    { en: "dining room", ca: "menjador", emoji: "🍽️", category: "key", example: "We eat in the dining room." },
+                    { en: "gym", ca: "gimnàs", emoji: "🏀", category: "key", example: "She's in the gym." },
+                    { en: "library", ca: "biblioteca", emoji: "📚", category: "key", example: "Don't shout in the library!" },
+                    { en: "playground", ca: "pati", emoji: "🛝", category: "key", example: "We play in the playground." },
+                    { en: "toilet", ca: "lavabo", emoji: "🚽", category: "key", example: "Where's the toilet, please?" },
+                    { en: "behind", ca: "darrere de", emoji: "📦👤", category: "key", example: "He's behind the door." },
+                    { en: "between", ca: "entre (dos)", emoji: "📦👤📦", category: "key", example: "She's between the chairs." },
+                    { en: "in front of", ca: "davant de", emoji: "👤📦", category: "key", example: "The teacher is in front of the board." },
+                    { en: "next to", ca: "al costat de", emoji: "👤➡️📦", category: "key", example: "Is he next to the cupboard?" },
+                    { en: "school rules", ca: "normes de l'escola", emoji: "📜", category: "cross", example: "Social science: Follow the school rules." },
+                    { en: "listen to the teacher", ca: "escoltar el/la mestre/a", emoji: "👂", category: "cross", example: "Social science: Listen to the teacher." },
+                    { en: "put your hand up", ca: "aixecar la mà", emoji: "🙋", category: "cross", example: "Social science: Put your hand up to speak." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "2",
+                badgeText: "2",
+                title: "What's in your dream house?",
+                subtitle: "Unit 2 • La Casa i Mobles",
+                bgGradient: "from-orange-500 to-amber-500",
+                borderColor: "border-orange-300",
+                badgeIcon: "🏡",
+                trophyName: "Dream Architect",
+                keyStructures: [
+                    { en: "There's a hall.", ca: "Hi ha un rebedor (singular)." },
+                    { en: "There are two bedrooms.", ca: "Hi ha dos dormitoris (plural)." },
+                    { en: "Is the sofa in the living room? Yes, it is. / No, it isn't.", ca: "És el sofà a la sala d'estar? Sí / No." },
+                    { en: "Where do you live?", ca: "Functional language: On vius?" }
+                ],
+                vocabulary: [
+                    { en: "attic", ca: "golfes", emoji: "🏚️", category: "key", example: "There's an attic at the top." },
+                    { en: "bathroom", ca: "bany", emoji: "🛁", category: "key", example: "The shower is in the bathroom." },
+                    { en: "bedroom", ca: "dormitori", emoji: "🛏️", category: "key", example: "There are two bedrooms." },
+                    { en: "garage", ca: "garatge", emoji: "🚗", category: "key", example: "The car is in the garage." },
+                    { en: "garden", ca: "jardí", emoji: "🌻", category: "key", example: "There are flowers in the garden." },
+                    { en: "hall", ca: "rebedor", emoji: "🚪", category: "key", example: "There's a hall." },
+                    { en: "kitchen", ca: "cuina", emoji: "🍳", category: "key", example: "The cooker and fridge are in the kitchen." },
+                    { en: "living room", ca: "sala d'estar", emoji: "📺", category: "key", example: "Is the sofa in the living room?" },
+                    { en: "bed", ca: "llit", emoji: "🛌", category: "key", example: "The bed is in the bedroom." },
+                    { en: "cooker", ca: "fogons / cuina", emoji: "🔥", category: "key", example: "There's a cooker in the kitchen." },
+                    { en: "fridge", ca: "nevera", emoji: "🧊", category: "key", example: "The milk is in the fridge." },
+                    { en: "shower", ca: "dutxa", emoji: "🚿", category: "key", example: "There's a shower in the bathroom." },
+                    { en: "sofa", ca: "sofà", emoji: "🛋️", category: "key", example: "Is the sofa in the living room?" },
+                    { en: "wood", ca: "fusta (Materials)", emoji: "🪵", category: "cross", example: "Natural science: The chair is made of wood." },
+                    { en: "glass", ca: "vidre (Materials)", emoji: "🪟", category: "cross", example: "Natural science: The window is made of glass." },
+                    { en: "stone", ca: "pedra (Materials)", emoji: "🪨", category: "cross", example: "Natural science: The wall is made of stone." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "3",
+                badgeText: "3",
+                title: "Why do we wear clothes?",
+                subtitle: "Unit 3 • Roba i Adjectius",
+                bgGradient: "from-yellow-400 to-amber-500",
+                borderColor: "border-yellow-300",
+                badgeIcon: "👕",
+                trophyName: "Fashion Designer",
+                keyStructures: [
+                    { en: "What are you wearing? I'm wearing a dress.", ca: "Què portes posat? Porto posat un vestit." },
+                    { en: "My hat is new.", ca: "El meu barret és nou (singular: is)." },
+                    { en: "My trousers are old.", ca: "Els meus pantalons són vells (plural: are)." },
+                    { en: "Put on your sweater.", ca: "Functional language: Posa't el jersei." }
+                ],
+                vocabulary: [
+                    { en: "dress", ca: "vestit", emoji: "👗", category: "key", example: "I'm wearing a dress." },
+                    { en: "jacket", ca: "jaqueta", emoji: "🧥", category: "key", example: "Put on your jacket." },
+                    { en: "jeans", ca: "texans", emoji: "👖", category: "key", example: "My jeans are blue." },
+                    { en: "skirt", ca: "faldilla", emoji: "🩱", category: "key", example: "I'm wearing a skirt." },
+                    { en: "sweater", ca: "jersei", emoji: "🧶", category: "key", example: "Put on your sweater." },
+                    { en: "trainers", ca: "bambes / vambes", emoji: "👟", category: "key", example: "My trainers are new." },
+                    { en: "T-shirt", ca: "samarreta", emoji: "👕", category: "key", example: "I'm wearing a T-shirt." },
+                    { en: "trousers", ca: "pantalons", emoji: "🩳", category: "key", example: "My trousers are old." },
+                    { en: "clean", ca: "net / neta", emoji: "✨", category: "key", example: "My T-shirt is clean." },
+                    { en: "dirty", ca: "brut / bruta", emoji: "💩", category: "key", example: "My trainers are dirty." },
+                    { en: "new", ca: "nou / nova", emoji: "🆕", category: "key", example: "My hat is new." },
+                    { en: "old", ca: "vell / vella", emoji: "🕰️", category: "key", example: "My trousers are old." },
+                    { en: "spring", ca: "primavera (Four seasons)", emoji: "🌸", category: "cross", example: "Social science: Flowers grow in spring." },
+                    { en: "summer", ca: "estiu (Four seasons)", emoji: "☀️", category: "cross", example: "Social science: We wear T-shirts in summer." },
+                    { en: "autumn", ca: "tardor (Four seasons)", emoji: "🍂", category: "cross", example: "Social science: Leaves fall in autumn." },
+                    { en: "winter", ca: "hivern (Four seasons)", emoji: "❄️", category: "cross", example: "Social science: We wear sweaters in winter." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "4",
+                badgeText: "4",
+                title: "How do we look different?",
+                subtitle: "Unit 4 • Aspecte Físic i Complements",
+                bgGradient: "from-lime-500 to-green-600",
+                borderColor: "border-lime-300",
+                badgeIcon: "👑",
+                trophyName: "Portrait Artist",
+                keyStructures: [
+                    { en: "He's / She's got short hair.", ca: "Ell / Ella té els cabells curts." },
+                    { en: "He / She hasn't got a beard.", ca: "Ell / Ella no té barba." },
+                    { en: "Has he / she got a crown? Yes, he / she has. / No, he / she hasn't.", ca: "Té corona? Sí / No." },
+                    { en: "I'm brave!", ca: "Functional language: Sóc valent/a!" }
+                ],
+                vocabulary: [
+                    { en: "beard", ca: "barba", emoji: "🧔", category: "key", example: "He hasn't got a beard." },
+                    { en: "curly hair", ca: "cabells arrissats", emoji: "👩‍🦱", category: "key", example: "She's got curly hair." },
+                    { en: "dark hair", ca: "cabells foscos / morens", emoji: "👩🏻", category: "key", example: "He's got dark hair." },
+                    { en: "fair hair", ca: "cabells rossos / clars", emoji: "👱‍♀️", category: "key", example: "She's got fair hair." },
+                    { en: "long hair", ca: "cabells llargs", emoji: "💇‍♀️", category: "key", example: "She's got long hair." },
+                    { en: "moustache", ca: "bigoti", emoji: "🥸", category: "key", example: "He's got a moustache." },
+                    { en: "short hair", ca: "cabells curts", emoji: "👦", category: "key", example: "He's got short hair." },
+                    { en: "straight hair", ca: "cabells llisos", emoji: "🧑", category: "key", example: "She's got straight hair." },
+                    { en: "crown", ca: "corona", emoji: "👑", category: "key", example: "Has he got a crown?" },
+                    { en: "earrings", ca: "arracades", emoji: "💎", category: "key", example: "She's got earrings." },
+                    { en: "glasses", ca: "ulleres", emoji: "👓", category: "key", example: "He's got glasses." },
+                    { en: "necklace", ca: "collaret", emoji: "📿", category: "key", example: "She's got a necklace." },
+                    { en: "wig", ca: "perruca", emoji: "👩‍🎤", category: "key", example: "He's got a funny wig." },
+                    { en: "portrait", ca: "retrat (Art)", emoji: "🖼️", category: "cross", example: "Art: Drawing portraits of friends." },
+                    { en: "face", ca: "cara (Drawing portraits)", emoji: "😊", category: "cross", example: "Art: Draw the eyes and nose on the face." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "5",
+                badgeText: "5",
+                title: "What can you do at camp?",
+                subtitle: "Unit 5 • Activitats de Campament",
+                bgGradient: "from-sky-500 to-blue-600",
+                borderColor: "border-sky-300",
+                badgeIcon: "⛺",
+                trophyName: "Camp Leader",
+                keyStructures: [
+                    { en: "I want to play basketball.", ca: "Vull jugar a bàsquet." },
+                    { en: "I don't want to sail a boat.", ca: "No vull navegar en vaixell." },
+                    { en: "Do you want to read a comic? Yes, please. / No, thank you.", ca: "Vols llegir un còmic? Sí, si us plau / No, gràcies." },
+                    { en: "Whose turn is it?", ca: "Functional language: A qui li toca?" }
+                ],
+                vocabulary: [
+                    { en: "climb a tree", ca: "enfilar-se a un arbre", emoji: "🌳", category: "key", example: "I want to climb a tree." },
+                    { en: "go for a walk", ca: "anar a passejar", emoji: "🚶‍♂️", category: "key", example: "Let's go for a walk." },
+                    { en: "do yoga", ca: "fer ioga", emoji: "🧘", category: "key", example: "We do yoga at camp." },
+                    { en: "play basketball", ca: "jugar a bàsquet", emoji: "🏀", category: "key", example: "I want to play basketball." },
+                    { en: "play table tennis", ca: "jugar a ping-pong", emoji: "🏓", category: "key", example: "Do you want to play table tennis?" },
+                    { en: "play volleyball", ca: "jugar a voleibol", emoji: "🏐", category: "key", example: "We play volleyball." },
+                    { en: "sail a boat", ca: "navegar en vaixell", emoji: "⛵", category: "key", example: "I don't want to sail a boat." },
+                    { en: "swim in the lake", ca: "nedar al llac", emoji: "🏊‍♂️", category: "key", example: "We swim in the lake." },
+                    { en: "make a model", ca: "fer una maqueta", emoji: "🛩️", category: "key", example: "I want to make a model." },
+                    { en: "play a board game", ca: "jugar a un joc de taula", emoji: "🎲", category: "key", example: "Whose turn is it to play a board game?" },
+                    { en: "play the guitar", ca: "tocar la guitarra", emoji: "🎸", category: "key", example: "He can play the guitar." },
+                    { en: "read a comic", ca: "llegir un còmic", emoji: "📖", category: "key", example: "Do you want to read a comic?" },
+                    { en: "muscles", ca: "músculs (How we move)", emoji: "💪", category: "cross", example: "Natural science: Muscles help us move." },
+                    { en: "bones", ca: "ossos (How we move)", emoji: "🦴", category: "cross", example: "Natural science: Bones support our body." },
+                    { en: "joints", ca: "articulacions (How we move)", emoji: "🦵", category: "cross", example: "Natural science: Knees and elbows are joints." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "6",
+                badgeText: "6",
+                title: "Where do you have fun in summer?",
+                subtitle: "Unit 6 • Llocs d'Estiu i Transports",
+                bgGradient: "from-indigo-500 to-purple-600",
+                borderColor: "border-indigo-300",
+                badgeIcon: "🎡",
+                trophyName: "Summer Traveller",
+                keyStructures: [
+                    { en: "I go to the beach in summer.", ca: "Vaig a la platja a l'estiu." },
+                    { en: "I don't go to the funfair in summer.", ca: "No vaig a la fira d'atraccions a l'estiu." },
+                    { en: "Do you go to the village by car? Yes, I do. / No, I don't.", ca: "Vas al poble en cotxe? Sí / No." },
+                    { en: "Where's the funfair, please?", ca: "Functional language: On és la fira d'atraccions, si us plau?" }
+                ],
+                vocabulary: [
+                    { en: "aquarium", ca: "aquari", emoji: "🐠", category: "key", example: "We see fish at the aquarium." },
+                    { en: "beach", ca: "platja", emoji: "🏖️", category: "key", example: "I go to the beach in summer." },
+                    { en: "funfair", ca: "fira d'atraccions", emoji: "🎡", category: "key", example: "Where's the funfair, please?" },
+                    { en: "mountains", ca: "muntanyes", emoji: "⛰️", category: "key", example: "We walk in the mountains." },
+                    { en: "safari park", ca: "parc safari", emoji: "🦁", category: "key", example: "There are lions in the safari park." },
+                    { en: "skate park", ca: "parc de patinatge", emoji: "🛹", category: "key", example: "I go to the skate park." },
+                    { en: "village", ca: "poble", emoji: "🏘️", category: "key", example: "Do you go to the village by car?" },
+                    { en: "water park", ca: "parc aquàtic", emoji: "💦", category: "key", example: "The water park is fun!" },
+                    { en: "by boat", ca: "en vaixell", emoji: "🚤", category: "key", example: "We travel by boat." },
+                    { en: "by bus", ca: "en autobús", emoji: "🚌", category: "key", example: "I go to the aquarium by bus." },
+                    { en: "by car", ca: "en cotxe", emoji: "🚗", category: "key", example: "Do you go to the village by car?" },
+                    { en: "by train", ca: "en tren", emoji: "🚆", category: "key", example: "We go to the mountains by train." },
+                    { en: "on foot", ca: "a peu / caminant", emoji: "🚶", category: "key", example: "I go to the beach on foot." },
+                    { en: "land transport", ca: "transport terrestre", emoji: "🚆", category: "cross", example: "Social science: Cars, buses and trains are land transport." },
+                    { en: "water transport", ca: "transport aquàtic", emoji: "⛵", category: "cross", example: "Social science: Boats move on water." },
+                    { en: "air transport", ca: "transport aeri", emoji: "✈️", category: "cross", example: "Social science: Planes fly in the air." }
+                ],
+                grammar: [],
+                quiz: []
+            },
+            {
+                id: "F",
+                badgeText: "★",
+                title: "Festivals: Halloween, Christmas & Holi",
+                subtitle: "Festivals Especials del Curs",
+                bgGradient: "from-teal-500 to-cyan-600",
+                borderColor: "border-teal-300",
+                badgeIcon: "🎃",
+                trophyName: "Festival Master",
+                keyStructures: [
+                    { en: "Who's there on Halloween night? It's a vampire!", ca: "Halloween: Qui hi ha la nit de Halloween? És un vampir!" },
+                    { en: "Dear Father Christmas, Can I have a kite, please?", ca: "Christmas: Estimat Pare Noel, puc tenir un estel, si us plau?" },
+                    { en: "The head is yellow. This arm is blue.", ca: "Holi: El cap és groc. Aquest braç és blau." }
+                ],
+                vocabulary: [
+                    { en: "ghost", ca: "fantasma (Halloween)", emoji: "👻", category: "key", example: "It's a white ghost!" },
+                    { en: "skeleton", ca: "esquelet (Halloween)", emoji: "💀", category: "key", example: "Look at the skeleton." },
+                    { en: "vampire", ca: "vampir (Halloween)", emoji: "🧛", category: "key", example: "Who's there on Halloween night? It's a vampire!" },
+                    { en: "witch", ca: "bruixa (Halloween)", emoji: "🧙‍♀️", category: "key", example: "The witch has got a hat." },
+                    { en: "cracker", ca: "petard / sorpresa de Nadal", emoji: "🎉", category: "key", example: "Pull the Christmas cracker!" },
+                    { en: "letter", ca: "carta (Christmas)", emoji: "✉️", category: "key", example: "Write a letter to Father Christmas." },
+                    { en: "mince pie", ca: "pastisset de Nadal", emoji: "🥧", category: "key", example: "A mince pie for Father Christmas." },
+                    { en: "post box", ca: "bústia (Christmas)", emoji: "📮", category: "key", example: "Put the letter in the post box." },
+                    { en: "reindeer", ca: "ren (Christmas)", emoji: "🦌", category: "key", example: "Rudolph is a reindeer." },
+                    { en: "bonfire", ca: "foguera (Holi)", emoji: "🔥", category: "cross", example: "Holi: We light a bonfire at Holi." },
+                    { en: "drum", ca: "tambor (Holi)", emoji: "🥁", category: "cross", example: "Holi: Play the drum at the festival." },
+                    { en: "powder", ca: "pols de colors (Holi)", emoji: "🎨", category: "cross", example: "Holi: Throw coloured powder!" }
+                ],
+                grammar: [],
+                quiz: []
+            }
+        ];
+
+        // ==========================================
+        // 1B. GENERADOR D'EXEMPLES INFINITS (100% DINÀMIC PER A KIDS CAN! 2)
+        // ==========================================
+        const recentQuestionsHistory = new Set();
+
+        function pickRandom(arr, exclude = []) {
+            const filtered = arr.filter(item => !exclude.includes(item));
+            const pool = filtered.length > 0 ? filtered : arr;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function splitSentenceToWords(sentence) {
+            return sentence.trim().split(/\s+/);
+        }
+
+        function generateSingleGrammarExercise(unit) {
+            let candidate = null;
+
+            for (let attempt = 0; attempt < 15; attempt++) {
+                if (unit.id === "S") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const relatives = ["cousin", "aunt", "uncle", "brother", "sister", "grandma", "grandpa"];
+                    const ages = ["six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+                    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+                    if (typeRoll === 0) {
+                        const rel = pickRandom(relatives);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Completa la pregunta sobre aquesta persona (${rel}):`,
+                            sentenceBefore: "",
+                            sentenceAfter: `that? That's my ${rel}.`,
+                            options: shuffleArray(["Who's", "What's", "Where's"]),
+                            answer: "Who's",
+                            hint: "🧒 Per preguntar 'Qui és aquell/a?' fem servir 'Who's that?'",
+                            fullSentence: `Who's that? That's my ${rel}.`
+                        };
+                    } else if (typeRoll === 1) {
+                        const age = pickRandom(ages);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la resposta per dir que tens ${age} anys:`,
+                            words: splitSentenceToWords(`I'm ${age}.`),
+                            answer: `I'm ${age}.`,
+                            hint: "🎂 L'estructura del llibre és 'I'm + número.'",
+                            fullSentence: `How old are you? I'm ${age}.`
+                        };
+                    } else if (typeRoll === 2) {
+                        const day = pickRandom(days);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la pregunta sobre el dia de la setmana:`,
+                            words: splitSentenceToWords(`What day is it today?`),
+                            answer: `What day is it today?`,
+                            hint: "📅 Comença amb 'What day is it...'",
+                            fullSentence: `What day is it today? It's ${day}.`
+                        };
+                    } else {
+                        const day = pickRandom(days);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Respon: 'What day is it today?' (${day})`,
+                            sentenceBefore: "",
+                            sentenceAfter: `${day}.`,
+                            options: shuffleArray(["It's", "I'm", "That's"]),
+                            answer: "It's",
+                            hint: "🗓️ Per dir el dia de la setmana fem servir 'It's...'",
+                            fullSentence: `It's ${day}.`
+                        };
+                    }
+                } else if (unit.id === "1") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const places = ["classroom", "computer room", "corridor", "dining room", "gym", "library", "playground", "toilet"];
+                    const preps = ["behind", "between", "in front of", "next to"];
+                    const objects = ["cupboard", "board", "door", "desk", "bin"];
+                    const subj = pickRandom(["He", "She"]);
+
+                    if (typeRoll === 0) {
+                        const pl = pickRandom(places);
+                        candidate = {
+                            type: "choice",
+                            prompt: `On és ${subj === "He" ? "ell" : "ella"}? (${pl}):`,
+                            sentenceBefore: `${subj}'s`,
+                            sentenceAfter: `the ${pl}.`,
+                            options: shuffleArray(["in", "on", "under"]),
+                            answer: "in",
+                            hint: "🏫 Dins d'un espai de l'escola fem servir 'in the...'",
+                            fullSentence: `${subj}'s in the ${pl}.`
+                        };
+                    } else if (typeRoll === 1) {
+                        const pl = pickRandom(places);
+                        candidate = {
+                            type: "choice",
+                            prompt: `${subj} NO és a '${pl}':`,
+                            sentenceBefore: `${subj}`,
+                            sentenceAfter: `in the ${pl}.`,
+                            options: shuffleArray(["isn't", "aren't", "hasn't"]),
+                            answer: "isn't",
+                            hint: "❌ La forma negativa per a 'He' o 'She' és 'isn't'.",
+                            fullSentence: `${subj} isn't in the ${pl}.`
+                        };
+                    } else if (typeRoll === 2) {
+                        const pr = pickRandom(preps);
+                        const obj = pickRandom(objects);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la pregunta amb la preposició '${pr}':`,
+                            words: splitSentenceToWords(`Is ${subj.toLowerCase()} ${pr} the ${obj}?`),
+                            answer: `Is ${subj.toLowerCase()} ${pr} the ${obj}?`,
+                            hint: "❓ Comença amb 'Is he...' o 'Is she...'",
+                            fullSentence: `Is ${subj.toLowerCase()} ${pr} the ${obj}?`
+                        };
+                    } else {
+                        const ans = pickRandom([`Yes, ${subj.toLowerCase()} is.`, `No, ${subj.toLowerCase()} isn't.`]);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la resposta curta (${ans.startsWith("Yes") ? "afirmativa" : "negativa"}):`,
+                            words: splitSentenceToWords(ans),
+                            answer: ans,
+                            hint: "💬 Recorda: 'Yes, he/she is.' o 'No, he/she isn't.'",
+                            fullSentence: ans
+                        };
+                    }
+                } else if (unit.id === "2") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const roomsSing = ["attic", "bathroom", "bedroom", "garage", "garden", "hall", "kitchen", "living room"];
+                    const roomsPlur = ["two bedrooms", "two bathrooms", "three bedrooms", "two halls"];
+                    const furniture = [
+                        { item: "sofa", room: "living room" },
+                        { item: "bed", room: "bedroom" },
+                        { item: "cooker", room: "kitchen" },
+                        { item: "fridge", room: "kitchen" },
+                        { item: "shower", room: "bathroom" }
+                    ];
+
+                    if (typeRoll === 0) {
+                        const rm = pickRandom(roomsSing);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Singular (1 espai: ${rm}):`,
+                            sentenceBefore: "",
+                            sentenceAfter: `a ${rm}.`,
+                            options: shuffleArray(["There's", "There are", "It's"]),
+                            answer: "There's",
+                            hint: "🏡 Quan n'hi ha només un (singular) fem servir 'There's a...'",
+                            fullSentence: `There's a ${rm}.`
+                        };
+                    } else if (typeRoll === 1) {
+                        const rmp = pickRandom(roomsPlur);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Plural (més d'un: ${rmp}):`,
+                            sentenceBefore: "",
+                            sentenceAfter: `${rmp}.`,
+                            options: shuffleArray(["There are", "There's", "Is there"]),
+                            answer: "There are",
+                            hint: "🏘️ Quan n'hi ha dos o més (plural) fem servir 'There are...'",
+                            fullSentence: `There are ${rmp}.`
+                        };
+                    } else if (typeRoll === 2) {
+                        const f = pickRandom(furniture);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la pregunta sobre '${f.item}' a '${f.room}':`,
+                            words: splitSentenceToWords(`Is the ${f.item} in the ${f.room}?`),
+                            answer: `Is the ${f.item} in the ${f.room}?`,
+                            hint: "🛋️ Comença amb 'Is the...'",
+                            fullSentence: `Is the ${f.item} in the ${f.room}?`
+                        };
+                    } else {
+                        const ans = pickRandom(["Yes, it is.", "No, it isn't."]);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la resposta curta (${ans.startsWith("Yes") ? "afirmativa" : "negativa"}):`,
+                            words: splitSentenceToWords(ans),
+                            answer: ans,
+                            hint: "💬 Per a un objecte ('the sofa'), responem 'Yes, it is.' o 'No, it isn't.'",
+                            fullSentence: ans
+                        };
+                    }
+                } else if (unit.id === "3") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const singClothes = ["dress", "jacket", "skirt", "sweater", "T-shirt", "hat"];
+                    const plurClothes = ["jeans", "trainers", "trousers"];
+                    const adjs = ["clean", "dirty", "new", "old"];
+
+                    if (typeRoll === 0) {
+                        const cl = pickRandom(singClothes);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Completa què portes posat (${cl}):`,
+                            sentenceBefore: "I'm",
+                            sentenceAfter: `a ${cl}.`,
+                            options: shuffleArray(["wearing", "wear", "got"]),
+                            answer: "wearing",
+                            hint: "👗 L'estructura és 'I'm wearing...'",
+                            fullSentence: `I'm wearing a ${cl}.`
+                        };
+                    } else if (typeRoll === 1) {
+                        const cl = pickRandom(singClothes);
+                        const adj = pickRandom(adjs);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Singular ('My ${cl}'): Tria 'is' o 'are':`,
+                            sentenceBefore: `My ${cl}`,
+                            sentenceAfter: `${adj}.`,
+                            options: shuffleArray(["is", "are", "am"]),
+                            answer: "is",
+                            hint: "👕 Amb una peça singular ('My hat / T-shirt') fem servir 'is'.",
+                            fullSentence: `My ${cl} is ${adj}.`
+                        };
+                    } else if (typeRoll === 2) {
+                        const cl = pickRandom(plurClothes);
+                        const adj = pickRandom(adjs);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Plural ('My ${cl}'): Tria 'is' o 'are':`,
+                            sentenceBefore: `My ${cl}`,
+                            sentenceAfter: `${adj}.`,
+                            options: shuffleArray(["are", "is", "has"]),
+                            answer: "are",
+                            hint: "👖 'Trousers', 'jeans' i 'trainers' són plurals i porten 'are'!",
+                            fullSentence: `My ${cl} are ${adj}.`
+                        };
+                    } else {
+                        candidate = {
+                            type: "order",
+                            prompt: "Ordena la pregunta sobre la roba:",
+                            words: splitSentenceToWords("What are you wearing?"),
+                            answer: "What are you wearing?",
+                            hint: "❓ Comença amb 'What are you...'",
+                            fullSentence: "What are you wearing?"
+                        };
+                    }
+                } else if (unit.id === "4") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const hair = ["curly hair", "dark hair", "fair hair", "long hair", "short hair", "straight hair"];
+                    const acc = ["a beard", "a moustache", "a crown", "earrings", "glasses", "a necklace", "a wig"];
+                    const subj = pickRandom(["He", "She"]);
+
+                    if (typeRoll === 0) {
+                        const h = pickRandom(hair);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Descriu els cabells (${h}):`,
+                            sentenceBefore: `${subj}'s`,
+                            sentenceAfter: `${h}.`,
+                            options: shuffleArray(["got", "have", "wearing"]),
+                            answer: "got",
+                            hint: "💇‍♀️ L'estructura del llibre és 'He's / She's got...'",
+                            fullSentence: `${subj}'s got ${h}.`
+                        };
+                    } else if (typeRoll === 1) {
+                        const a = pickRandom(acc);
+                        candidate = {
+                            type: "choice",
+                            prompt: `${subj} NO té '${a}':`,
+                            sentenceBefore: `${subj}`,
+                            sentenceAfter: `got ${a}.`,
+                            options: shuffleArray(["hasn't", "haven't", "isn't"]),
+                            answer: "hasn't",
+                            hint: "❌ Amb 'He' o 'She' neguem amb 'hasn't got'.",
+                            fullSentence: `${subj} hasn't got ${a}.`
+                        };
+                    } else if (typeRoll === 2) {
+                        const a = pickRandom(acc);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la pregunta sobre '${a}':`,
+                            words: splitSentenceToWords(`Has ${subj.toLowerCase()} got ${a}?`),
+                            answer: `Has ${subj.toLowerCase()} got ${a}?`,
+                            hint: "👑 Comença amb 'Has he...' o 'Has she...'",
+                            fullSentence: `Has ${subj.toLowerCase()} got ${a}?`
+                        };
+                    } else {
+                        const ans = pickRandom([`Yes, ${subj.toLowerCase()} has.`, `No, ${subj.toLowerCase()} hasn't.`]);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la resposta curta (${ans.startsWith("Yes") ? "afirmativa" : "negativa"}):`,
+                            words: splitSentenceToWords(ans),
+                            answer: ans,
+                            hint: "💬 Recorda: 'Yes, he/she has.' o 'No, he/she hasn't.'",
+                            fullSentence: ans
+                        };
+                    }
+                } else if (unit.id === "5") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const activities = [
+                        "climb a tree", "go for a walk", "do yoga", "play basketball",
+                        "play table tennis", "play volleyball", "sail a boat", "swim in the lake",
+                        "make a model", "play a board game", "play the guitar", "read a comic"
+                    ];
+                    const act = pickRandom(activities);
+
+                    if (typeRoll === 0) {
+                        candidate = {
+                            type: "choice",
+                            prompt: `Expressa que vols fer aquesta activitat (${act}):`,
+                            sentenceBefore: "I",
+                            sentenceAfter: `to ${act}.`,
+                            options: shuffleArray(["want", "can", "am"]),
+                            answer: "want",
+                            hint: "⛺ L'estructura és 'I want to...'",
+                            fullSentence: `I want to ${act}.`
+                        };
+                    } else if (typeRoll === 1) {
+                        candidate = {
+                            type: "choice",
+                            prompt: `Expressa que NO vols fer '${act}':`,
+                            sentenceBefore: "I",
+                            sentenceAfter: `want to ${act}.`,
+                            options: shuffleArray(["don't", "isn't", "hasn't"]),
+                            answer: "don't",
+                            hint: "❌ Per negar amb 'I' fem servir 'I don't want to...'",
+                            fullSentence: `I don't want to ${act}.`
+                        };
+                    } else if (typeRoll === 2) {
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la pregunta sobre '${act}':`,
+                            words: splitSentenceToWords(`Do you want to ${act}?`),
+                            answer: `Do you want to ${act}?`,
+                            hint: "❓ Comença amb 'Do you want to...'",
+                            fullSentence: `Do you want to ${act}?`
+                        };
+                    } else {
+                        const ans = pickRandom(["Yes, please.", "No, thank you."]);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la resposta educada (${ans.startsWith("Yes") ? "sí" : "no"}):`,
+                            words: splitSentenceToWords(ans),
+                            answer: ans,
+                            hint: "😊 Quan ens ofereixen fer una activitat responem 'Yes, please.' o 'No, thank you.'",
+                            fullSentence: ans
+                        };
+                    }
+                } else if (unit.id === "6") {
+                    const typeRoll = Math.floor(Math.random() * 4);
+                    const places = ["aquarium", "beach", "funfair", "mountains", "safari park", "skate park", "village", "water park"];
+                    const transports = ["by boat", "by bus", "by car", "by train", "on foot"];
+                    const pl = pickRandom(places);
+                    const tr = pickRandom(transports);
+
+                    if (typeRoll === 0) {
+                        candidate = {
+                            type: "choice",
+                            prompt: `Completa on vas a l'estiu (${pl}):`,
+                            sentenceBefore: "I",
+                            sentenceAfter: `to the ${pl} in summer.`,
+                            options: shuffleArray(["go", "want", "wearing"]),
+                            answer: "go",
+                            hint: "🏖️ L'estructura del llibre és 'I go to the... in summer.'",
+                            fullSentence: `I go to the ${pl} in summer.`
+                        };
+                    } else if (typeRoll === 1) {
+                        candidate = {
+                            type: "choice",
+                            prompt: `NO vas a '${pl}' a l'estiu:`,
+                            sentenceBefore: "I",
+                            sentenceAfter: `go to the ${pl} in summer.`,
+                            options: shuffleArray(["don't", "isn't", "hasn't"]),
+                            answer: "don't",
+                            hint: "❌ Per negar amb 'I' fem servir 'I don't go to...'",
+                            fullSentence: `I don't go to the ${pl} in summer.`
+                        };
+                    } else if (typeRoll === 2) {
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la pregunta sobre anar a '${pl}' (${tr}):`,
+                            words: splitSentenceToWords(`Do you go to the ${pl} ${tr}?`),
+                            answer: `Do you go to the ${pl} ${tr}?`,
+                            hint: "🚆 Comença amb 'Do you go to the...'",
+                            fullSentence: `Do you go to the ${pl} ${tr}?`
+                        };
+                    } else {
+                        const ans = pickRandom(["Yes, I do.", "No, I don't."]);
+                        candidate = {
+                            type: "order",
+                            prompt: `Ordena la resposta curta (${ans.startsWith("Yes") ? "afirmativa" : "negativa"}):`,
+                            words: splitSentenceToWords(ans),
+                            answer: ans,
+                            hint: "💬 Si la pregunta comença amb 'Do you...?', responem 'Yes, I do.' o 'No, I don't.'",
+                            fullSentence: ans
+                        };
+                    }
+                } else if (unit.id === "F") {
+                    const typeRoll = Math.floor(Math.random() * 3);
+                    const monsters = ["ghost", "skeleton", "vampire", "witch"];
+                    const toys = ["kite", "bike", "book", "ball", "doll", "train"];
+                    const colours = ["yellow", "blue", "red", "green", "pink", "orange"];
+
+                    if (typeRoll === 0) {
+                        const m = pickRandom(monsters);
+                        candidate = {
+                            type: "order",
+                            prompt: `Halloween: Ordena la resposta (${m}):`,
+                            words: splitSentenceToWords(`It's a ${m}!`),
+                            answer: `It's a ${m}!`,
+                            hint: "🎃 'Who's there on Halloween night? It's a...'",
+                            fullSentence: `Who's there on Halloween night? It's a ${m}!`
+                        };
+                    } else if (typeRoll === 1) {
+                        const t = pickRandom(toys);
+                        candidate = {
+                            type: "choice",
+                            prompt: `Christmas: Demana un regal (${t}) al Pare Noel:`,
+                            sentenceBefore: "Dear Father Christmas, Can I",
+                            sentenceAfter: `a ${t}, please?`,
+                            options: shuffleArray(["have", "go", "wearing"]),
+                            answer: "have",
+                            hint: "🎅 L'estructura és 'Can I have a..., please?'",
+                            fullSentence: `Dear Father Christmas, Can I have a ${t}, please?`
+                        };
+                    } else {
+                        const c1 = pickRandom(colours);
+                        const c2 = pickRandom(colours, [c1]);
+                        candidate = {
+                            type: "order",
+                            prompt: `Holi: Ordena la descripció dels colors (${c1} / ${c2}):`,
+                            words: splitSentenceToWords(`The head is ${c1}. This arm is ${c2}.`),
+                            answer: `The head is ${c1}. This arm is ${c2}.`,
+                            hint: "🎨 Primer 'The head is...' i després 'This arm is...'",
+                            fullSentence: `The head is ${c1}. This arm is ${c2}.`
+                        };
+                    }
+                }
+
+                if (candidate && !recentQuestionsHistory.has(candidate.fullSentence)) {
+                    recentQuestionsHistory.add(candidate.fullSentence);
+                    if (recentQuestionsHistory.size > 60) {
+                        const firstItem = recentQuestionsHistory.values().next().value;
+                        recentQuestionsHistory.delete(firstItem);
+                    }
+                    break;
+                }
+            }
+
+            if (candidate && candidate.type === 'order') {
+                candidate.shuffledWords = shuffleArray(candidate.words);
+            }
+            return candidate;
+        }
+
+        function generateInfiniteGrammarExercises(unit) {
+            const list = [];
+            for (let i = 0; i < 5; i++) {
+                list.push(generateSingleGrammarExercise(unit));
+            }
+            return list;
+        }
+
+        function generateInfiniteQuizQuestions(unit) {
+            const generated = [];
+            const usedPrompts = new Set();
+            const vocabShuffled = shuffleArray(unit.vocabulary);
+
+            // 1. Preguntes dinàmiques de vocabulari (anglès -> català, català -> anglès i frase d'exemple)
+            for (let i = 0; i < vocabShuffled.length && generated.length < 4; i++) {
+                const target = vocabShuffled[i];
+                const distractors = shuffleArray(unit.vocabulary.filter(v => v.en !== target.en)).slice(0, 3);
+                const mode = i % 3;
+
+                let qObj;
+                if (mode === 0) {
+                    qObj = {
+                        question: `Què significa '${target.en}' en català? ${target.emoji}`,
+                        audio: target.en,
+                        options: shuffleArray([target.ca, ...distractors.map(d => d.ca)]),
+                        answer: target.ca
+                    };
+                } else if (mode === 1) {
+                    qObj = {
+                        question: `Com es diu '${target.ca}' en anglès? ${target.emoji}`,
+                        audio: target.en,
+                        options: shuffleArray([target.en, ...distractors.map(d => d.en)]),
+                        answer: target.en
+                    };
+                } else {
+                    const blankedExample = target.example.replace(new RegExp(target.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___');
+                    if (blankedExample !== target.example) {
+                        qObj = {
+                            question: `Completa la frase: "${blankedExample}" ${target.emoji}`,
+                            audio: target.example,
+                            options: shuffleArray([target.en, ...distractors.map(d => d.en)]),
+                            answer: target.en
+                        };
+                    } else {
+                        qObj = {
+                            question: `Què vol dir '${target.en}'? ${target.emoji}`,
+                            audio: target.en,
+                            options: shuffleArray([target.ca, ...distractors.map(d => d.ca)]),
+                            answer: target.ca
+                        };
+                    }
+                }
+
+                if (!usedPrompts.has(qObj.question)) {
+                    usedPrompts.add(qObj.question);
+                    generated.push(qObj);
+                }
+            }
+
+            // 2. Preguntes dinàmiques de Key Structures de cada unitat
+            let safety = 0;
+            while (generated.length < 8 && safety < 40) {
+                safety++;
+                let qObj = null;
+
+                if (unit.id === "S") {
+                    const roll = safety % 3;
+                    if (roll === 0) {
+                        const rel = pickRandom(["cousin", "aunt", "uncle"]);
+                        qObj = {
+                            question: `Completa: "___ that? That's my ${rel}." 🧒`,
+                            audio: `Who's that? That's my ${rel}.`,
+                            options: shuffleArray(["Who's", "What's", "Where's", "How's"]),
+                            answer: "Who's"
+                        };
+                    } else if (roll === 1) {
+                        const age = pickRandom(["six", "seven", "eight", "nine"]);
+                        qObj = {
+                            question: `Respon: "How old are you?" (${age}) 🎂`,
+                            audio: `I'm ${age}.`,
+                            options: shuffleArray([`I'm ${age}.`, `It's Monday.`, `That's my cousin.`, `Yes, I do.`]),
+                            answer: `I'm ${age}.`
+                        };
+                    } else {
+                        const day = pickRandom(["Monday", "Wednesday", "Friday", "Sunday"]);
+                        qObj = {
+                            question: `Respon: "What day is it today?" (${day}) 📅`,
+                            audio: `It's ${day}.`,
+                            options: shuffleArray([`It's ${day}.`, `I'm seven.`, `That's my aunt.`, `No, it isn't.`]),
+                            answer: `It's ${day}.`
+                        };
+                    }
+                } else if (unit.id === "1") {
+                    const roll = safety % 3;
+                    const subj = pickRandom(["He", "She"]);
+                    const pl = pickRandom(["gym", "library", "classroom", "playground", "dining room"]);
+                    if (roll === 0) {
+                        qObj = {
+                            question: `Completa: "${subj}'s ___ the ${pl}." 🏫`,
+                            audio: `${subj}'s in the ${pl}.`,
+                            options: shuffleArray(["in", "on", "under", "to"]),
+                            answer: "in"
+                        };
+                    } else if (roll === 1) {
+                        qObj = {
+                            question: `Completa la negativa: "${subj} ___ in the ${pl}."`,
+                            audio: `${subj} isn't in the ${pl}.`,
+                            options: shuffleArray(["isn't", "aren't", "hasn't", "don't"]),
+                            answer: "isn't"
+                        };
+                    } else {
+                        const yesNo = pickRandom([true, false]);
+                        const ans = yesNo ? `Yes, ${subj.toLowerCase()} is.` : `No, ${subj.toLowerCase()} isn't.`;
+                        qObj = {
+                            question: `Respon ${yesNo ? "afirmativament" : "negativament"}: "Is ${subj.toLowerCase()} next to the cupboard?"`,
+                            audio: ans,
+                            options: shuffleArray([`Yes, ${subj.toLowerCase()} is.`, `No, ${subj.toLowerCase()} isn't.`, `Yes, it is.`, `No, I don't.`]),
+                            answer: ans
+                        };
+                    }
+                } else if (unit.id === "2") {
+                    const roll = safety % 3;
+                    if (roll === 0) {
+                        const rm = pickRandom(["hall", "kitchen", "garden", "garage", "attic"]);
+                        qObj = {
+                            question: `Completa (singular): "___ a ${rm}." 🏡`,
+                            audio: `There's a ${rm}.`,
+                            options: shuffleArray(["There's", "There are", "It's", "Is there"]),
+                            answer: "There's"
+                        };
+                    } else if (roll === 1) {
+                        const rmp = pickRandom(["two bedrooms", "two bathrooms", "three bedrooms"]);
+                        qObj = {
+                            question: `Completa (plural): "___ ${rmp}." 🛏️`,
+                            audio: `There are ${rmp}.`,
+                            options: shuffleArray(["There are", "There's", "It's", "He's"]),
+                            answer: "There are"
+                        };
+                    } else {
+                        const yesNo = pickRandom([true, false]);
+                        const ans = yesNo ? "Yes, it is." : "No, it isn't.";
+                        qObj = {
+                            question: `Respon ${yesNo ? "afirmativament" : "negativament"}: "Is the sofa in the living room?" 🛋️`,
+                            audio: ans,
+                            options: shuffleArray(["Yes, it is.", "No, it isn't.", "Yes, he is.", "No, I don't."]),
+                            answer: ans
+                        };
+                    }
+                } else if (unit.id === "3") {
+                    const roll = safety % 3;
+                    if (roll === 0) {
+                        const item = pickRandom(["dress", "jacket", "skirt", "sweater", "T-shirt"]);
+                        qObj = {
+                            question: `Respon: "What are you wearing?" (${item}) 👗`,
+                            audio: `I'm wearing a ${item}.`,
+                            options: shuffleArray([`I'm wearing a ${item}.`, `My hat is new.`, `There's a hall.`, `Yes, I do.`]),
+                            answer: `I'm wearing a ${item}.`
+                        };
+                    } else if (roll === 1) {
+                        const adj = pickRandom(["new", "old", "clean", "dirty"]);
+                        qObj = {
+                            question: `Completa (singular): "My hat ___ ${adj}." 🎩`,
+                            audio: `My hat is ${adj}.`,
+                            options: shuffleArray(["is", "are", "am", "has"]),
+                            answer: "is"
+                        };
+                    } else {
+                        const cl = pickRandom(["trousers", "jeans", "trainers"]);
+                        const adj = pickRandom(["new", "old", "clean", "dirty"]);
+                        qObj = {
+                            question: `Completa (plural): "My ${cl} ___ ${adj}." 👖`,
+                            audio: `My ${cl} are ${adj}.`,
+                            options: shuffleArray(["are", "is", "am", "has"]),
+                            answer: "are"
+                        };
+                    }
+                } else if (unit.id === "4") {
+                    const roll = safety % 3;
+                    const subj = pickRandom(["He", "She"]);
+                    if (roll === 0) {
+                        const h = pickRandom(["short hair", "long hair", "curly hair", "fair hair", "dark hair"]);
+                        qObj = {
+                            question: `Completa: "${subj}'s ___ ${h}." 💇‍♀️`,
+                            audio: `${subj}'s got ${h}.`,
+                            options: shuffleArray(["got", "have", "wearing", "is"]),
+                            answer: "got"
+                        };
+                    } else if (roll === 1) {
+                        const acc = pickRandom(["a beard", "a moustache", "glasses", "a crown"]);
+                        qObj = {
+                            question: `Completa la negativa: "${subj} ___ got ${acc}."`,
+                            audio: `${subj} hasn't got ${acc}.`,
+                            options: shuffleArray(["hasn't", "haven't", "isn't", "don't"]),
+                            answer: "hasn't"
+                        };
+                    } else {
+                        const yesNo = pickRandom([true, false]);
+                        const ans = yesNo ? `Yes, ${subj.toLowerCase()} has.` : `No, ${subj.toLowerCase()} hasn't.`;
+                        qObj = {
+                            question: `Respon ${yesNo ? "afirmativament" : "negativament"}: "Has ${subj.toLowerCase()} got a crown?" 👑`,
+                            audio: ans,
+                            options: shuffleArray([`Yes, ${subj.toLowerCase()} has.`, `No, ${subj.toLowerCase()} hasn't.`, `Yes, ${subj.toLowerCase()} is.`, `No, I don't.`]),
+                            answer: ans
+                        };
+                    }
+                } else if (unit.id === "5") {
+                    const roll = safety % 3;
+                    const act = pickRandom(["play basketball", "sail a boat", "read a comic", "climb a tree", "play the guitar"]);
+                    if (roll === 0) {
+                        qObj = {
+                            question: `Completa: "I ___ to ${act}." ⛺`,
+                            audio: `I want to ${act}.`,
+                            options: shuffleArray(["want", "am", "have", "wearing"]),
+                            answer: "want"
+                        };
+                    } else if (roll === 1) {
+                        qObj = {
+                            question: `Completa la negativa: "I ___ want to ${act}."`,
+                            audio: `I don't want to ${act}.`,
+                            options: shuffleArray(["don't", "isn't", "hasn't", "aren't"]),
+                            answer: "don't"
+                        };
+                    } else {
+                        const yesNo = pickRandom([true, false]);
+                        const ans = yesNo ? "Yes, please." : "No, thank you.";
+                        qObj = {
+                            question: `Respon educadament (${yesNo ? "sí" : "no"}): "Do you want to ${act}?"`,
+                            audio: ans,
+                            options: shuffleArray(["Yes, please.", "No, thank you.", "Yes, I am.", "No, it isn't."]),
+                            answer: ans
+                        };
+                    }
+                } else if (unit.id === "6") {
+                    const roll = safety % 3;
+                    const pl = pickRandom(["beach", "funfair", "village", "mountains", "aquarium"]);
+                    if (roll === 0) {
+                        qObj = {
+                            question: `Completa: "I ___ to the ${pl} in summer." 🏖️`,
+                            audio: `I go to the ${pl} in summer.`,
+                            options: shuffleArray(["go", "want", "wearing", "am"]),
+                            answer: "go"
+                        };
+                    } else if (roll === 1) {
+                        qObj = {
+                            question: `Completa la negativa: "I ___ go to the ${pl} in summer."`,
+                            audio: `I don't go to the ${pl} in summer.`,
+                            options: shuffleArray(["don't", "isn't", "hasn't", "aren't"]),
+                            answer: "don't"
+                        };
+                    } else {
+                        const yesNo = pickRandom([true, false]);
+                        const ans = yesNo ? "Yes, I do." : "No, I don't.";
+                        qObj = {
+                            question: `Respon ${yesNo ? "afirmativament" : "negativament"}: "Do you go to the ${pl} by car?" 🚗`,
+                            audio: ans,
+                            options: shuffleArray(["Yes, I do.", "No, I don't.", "Yes, I am.", "No, it isn't."]),
+                            answer: ans
+                        };
+                    }
+                } else if (unit.id === "F") {
+                    const roll = safety % 3;
+                    if (roll === 0) {
+                        const m = pickRandom(["vampire", "ghost", "skeleton", "witch"]);
+                        qObj = {
+                            question: `Halloween: "Who's there on Halloween night? ___ a ${m}!" 🎃`,
+                            audio: `It's a ${m}!`,
+                            options: shuffleArray(["It's", "I'm", "There are", "They're"]),
+                            answer: "It's"
+                        };
+                    } else if (roll === 1) {
+                        const toy = pickRandom(["kite", "bike", "book", "ball"]);
+                        qObj = {
+                            question: `Christmas: "Dear Father Christmas, Can I ___ a ${toy}, please?" 🎅`,
+                            audio: `Can I have a ${toy}, please?`,
+                            options: shuffleArray(["have", "go", "do", "wear"]),
+                            answer: "have"
+                        };
+                    } else {
+                        qObj = {
+                            question: `Holi: "The head is yellow. This arm ___ blue." 🎨`,
+                            audio: `This arm is blue.`,
+                            options: shuffleArray(["is", "are", "am", "have"]),
+                            answer: "is"
+                        };
+                    }
+                }
+
+                if (qObj && !usedPrompts.has(qObj.question)) {
+                    usedPrompts.add(qObj.question);
+                    generated.push(qObj);
+                }
+            }
+
+            return shuffleArray(generated);
+        }
+
+        // ==========================================
+        // 2. ESTAT DE L'APLICACIÓ I PERSISTÈNCIA
+        // ==========================================
+        let appState = {
+            currentView: 'home',
+            currentUnitId: null,
+            stars: { S: 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, F: 0 },
+            vocabSubmode: 'flashcards',
+            vocabCategoryFilter: 'all', // 'all', 'key', 'cross'
+            flashcardDeck: [],
+            flashcardIndex: 0,
+            isCardFlipped: false,
+            matchPairs: [],
+            matchMoves: 0,
+            selectedMatchWord: null,
+            selectedMatchEmoji: null,
+            matchedItems: [],
+            grammarSession: [],
+            grammarIndex: 0,
+            grammarSelectedWords: [],
+            grammarFeedback: null,
+            quizSession: [],
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        try {
+            const saved = localStorage.getItem('kidscan2_real_stars_v1');
+            if (saved) {
+                appState.stars = { ...appState.stars, ...JSON.parse(saved) };
+            }
+        } catch (e) {}
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('kidscan2_real_stars_v1', JSON.stringify(appState.stars));
+            } catch (e) {}
+            updateHeaderStars();
+        }
+
+        // ==========================================
+        // 3. SÍNTESI DE VEU (WEB SPEECH API) I SONS
+        // ==========================================
+        function speakEnglish(text, btnElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast("El teu navegador no suporta l'àudio de veu.", "🔇");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.88;
+            utterance.pitch = 1.05;
+
+            const voices = window.speechSynthesis.getVoices();
+            const gbVoice = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en_GB'));
+            if (gbVoice) utterance.voice = gbVoice;
+
+            if (btnElement) {
+                btnElement.classList.add('scale-105', 'ring-4', 'ring-sky-300');
+                utterance.onend = () => btnElement.classList.remove('scale-105', 'ring-4', 'ring-sky-300');
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function playSoundEffect(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+
+                if (type === 'success') {
+                    synth.triggerAttackRelease("C5", "16n", Tone.now());
+                    synth.triggerAttackRelease("E5", "16n", Tone.now() + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", Tone.now() + 0.16);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease("E3", "16n", Tone.now());
+                    synth.triggerAttackRelease("C3", "8n", Tone.now() + 0.1);
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease("G4", "32n", Tone.now());
+                } else if (type === 'win') {
+                    ["C5", "E5", "G5", "C6"].forEach((n, i) => synth.triggerAttackRelease(n, "8n", Tone.now() + i * 0.12));
+                }
+            } catch (e) {}
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 85,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6']
+                });
+            }
+        }
+
+        function showToast(text, icon = "✨") {
+            const toast = document.getElementById('toast-message');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        // ==========================================
+        // 4. NAVEGACIÓ
+        // ==========================================
+        function updateHeaderStars() {
+            const total = Object.values(appState.stars).reduce((a, b) => a + b, 0);
+            document.getElementById('total-stars-display').textContent = `${total} / 24`;
+        }
+
+        function getCurrentUnit() {
+            return UNITS_DATA.find(u => u.id === appState.currentUnitId);
+        }
+
+        function goHome() {
+            playSoundEffect('pop');
+            appState.currentView = 'home';
+            appState.currentUnitId = null;
+            render();
+        }
+
+        function selectUnit(unitId) {
+            playSoundEffect('pop');
+            appState.currentUnitId = unitId;
+            appState.currentView = 'unit';
+            render();
+        }
+
+        function startMode(mode) {
+            playSoundEffect('pop');
+            const unit = getCurrentUnit();
+            appState.currentView = mode;
+
+            if (mode === 'vocab') {
+                appState.vocabSubmode = 'flashcards';
+                appState.vocabCategoryFilter = 'all';
+                appState.flashcardDeck = shuffleArray(unit.vocabulary);
+                appState.flashcardIndex = 0;
+                appState.isCardFlipped = false;
+                if (appState.flashcardDeck.length > 0) {
+                    setTimeout(() => speakEnglish(appState.flashcardDeck[0].en), 300);
+                }
+            } else if (mode === 'grammar') {
+                appState.grammarSession = generateInfiniteGrammarExercises(unit);
+                appState.grammarIndex = 0;
+                appState.grammarSelectedWords = [];
+                appState.grammarFeedback = null;
+            } else if (mode === 'quiz') {
+                appState.quizSession = generateInfiniteQuizQuestions(unit);
+                appState.quizIndex = 0;
+                appState.quizScore = 0;
+                appState.quizAnswered = false;
+            }
+            render();
+        }
+
+        // ==========================================
+        // 5. RENDERITZAT PRINCIPAL
+        // ==========================================
+        function render() {
+            updateHeaderStars();
+            const container = document.getElementById('app-container');
+
+            if (appState.currentView === 'home') container.innerHTML = renderHomeView();
+            else if (appState.currentView === 'unit') container.innerHTML = renderUnitHubView();
+            else if (appState.currentView === 'vocab') container.innerHTML = renderVocabView();
+            else if (appState.currentView === 'grammar') container.innerHTML = renderGrammarView();
+            else if (appState.currentView === 'quiz') container.innerHTML = renderQuizView();
+        }
+
+        // --- VISTA INICIAL (LES 8 UNITATS DEL SYLLABUS REAL) ---
+        function renderHomeView() {
+            const totalStars = Object.values(appState.stars).reduce((a, b) => a + b, 0);
+            const progressPercent = Math.round((totalStars / 24) * 100);
+
+            return `
+                <div class="space-y-6">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-amber-200 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <span class="inline-block bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                                📚 Kids Can! 2 • Macmillan Education
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-bold text-slate-800">
+                                What makes you curious today? 🚀
+                            </h2>
+                            <p class="text-slate-600 text-base sm:text-lg max-w-xl">
+                                Tria la unitat del llibre per practicar el <strong>Key Vocabulary</strong>, el vocabulari <strong>Cross-curricular</strong> i les <strong>Key Structures</strong>!
+                            </p>
+                        </div>
+
+                        <div class="w-full md:w-64 bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 shrink-0">
+                            <div class="flex justify-between text-sm font-bold text-slate-700 mb-1.5">
+                                <span>Progrés del curs</span>
+                                <span class="text-rose-600">${progressPercent}%</span>
+                            </div>
+                            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 transition-all duration-500 rounded-full" style="width: ${progressPercent}%"></div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2 text-center">
+                                Tens <strong>${totalStars}</strong> de 24 estrelles!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        ${UNITS_DATA.map(unit => {
+                            const unitStars = appState.stars[unit.id] || 0;
+                            const starIcons = [1, 2, 3].map(i => i <= unitStars ? '⭐' : '☆').join(' ');
+                            return `
+                                <button onclick="selectUnit('${unit.id}')" class="btn-kid bg-white rounded-3xl p-4 text-left border-4 ${unit.borderColor} shadow-lg flex flex-col justify-between group">
+                                    <div class="w-full h-32 rounded-2xl bg-gradient-to-br ${unit.bgGradient} p-4 mb-3 text-white shadow-inner flex flex-col justify-between relative overflow-hidden">
+                                        <div class="flex items-center justify-between">
+                                            <span class="w-9 h-9 rounded-xl bg-white text-slate-800 font-display font-bold text-lg flex items-center justify-center shadow">
+                                                ${unit.badgeText}
+                                            </span>
+                                            <span class="text-4xl group-hover:scale-110 transition-transform drop-shadow">${unit.badgeIcon}</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold leading-snug line-clamp-2 drop-shadow-sm">${unit.title}</h3>
+                                    </div>
+
+                                    <div class="flex items-center justify-between w-full px-1">
+                                        <span class="text-xs font-bold text-slate-500 truncate pr-2">${unit.subtitle.split('•')[1]}</span>
+                                        <div class="bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-xl text-sm font-bold text-amber-500 shrink-0">
+                                            ${starIcons}
+                                        </div>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- VISTA MENÚ DE LA UNITAT ---
+        function renderUnitHubView() {
+            const unit = getCurrentUnit();
+            const unitStars = appState.stars[unit.id] || 0;
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="goHome()" class="btn-kid bg-white text-slate-700 hover:bg-slate-50 px-4 py-2.5 rounded-2xl font-bold border-2 border-slate-200 flex items-center gap-2">
+                            <span>⬅️</span> Totes les unitats
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openCheatSheet()" class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 px-4 py-2 rounded-2xl font-bold text-sm flex items-center gap-1.5">
+                                <span>📖</span> Resum Key Structures
+                            </button>
+                            <div class="bg-amber-100 border-2 border-amber-300 px-3.5 py-2 rounded-2xl font-bold text-amber-800 text-sm">
+                                ${unitStars} / 3 ⭐
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r ${unit.bgGradient} rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <span class="bg-white/25 px-3 py-1 rounded-full text-sm font-bold uppercase tracking-wider">
+                                ${unit.subtitle}
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-bold mt-2">${unit.title}</h2>
+                            <p class="text-white/90 mt-1 text-base sm:text-lg">
+                                Tria una activitat per practicar el vocabulari i la gramàtica:
+                            </p>
+                        </div>
+                        <div class="text-7xl animate-bounce-slow drop-shadow-lg">
+                            ${unit.badgeIcon}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <button onclick="startMode('vocab')" class="btn-kid bg-white rounded-3xl p-6 border-4 border-sky-200 hover:border-sky-400 text-center flex flex-col items-center justify-between gap-4 shadow-lg">
+                            <div class="w-20 h-20 rounded-3xl bg-sky-100 text-5xl flex items-center justify-center shadow-inner">
+                                🃏
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">Pas 1 • Vocabulari</span>
+                                <h3 class="text-xl font-bold text-slate-800 mt-2">Key & Cross-curricular Vocabulary</h3>
+                                <p class="text-sm text-slate-500 mt-1">
+                                    Targetes interactives amb àudio (en-GB), exemples i joc d'aparellar.
+                                </p>
+                            </div>
+                            <span class="w-full py-2.5 rounded-2xl bg-sky-500 text-white font-bold text-base">
+                                Practicar Vocabulari ▶️
+                            </span>
+                        </button>
+
+                        <button onclick="startMode('grammar')" class="btn-kid bg-white rounded-3xl p-6 border-4 border-emerald-200 hover:border-emerald-400 text-center flex flex-col items-center justify-between gap-4 shadow-lg">
+                            <div class="w-20 h-20 rounded-3xl bg-emerald-100 text-5xl flex items-center justify-center shadow-inner">
+                                🧩
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Pas 2 • Gramàtica</span>
+                                <h3 class="text-xl font-bold text-slate-800 mt-2">Key Structures Builder</h3>
+                                <p class="text-sm text-slate-500 mt-1">
+                                    Ordena paraules i completa les estructures clau del llibre amb pistes en català.
+                                </p>
+                            </div>
+                            <span class="w-full py-2.5 rounded-2xl bg-emerald-500 text-white font-bold text-base">
+                                Construir Frases 🧩
+                            </span>
+                        </button>
+
+                        <button onclick="startMode('quiz')" class="btn-kid bg-white rounded-3xl p-6 border-4 border-amber-200 hover:border-amber-400 text-center flex flex-col items-center justify-between gap-4 shadow-lg">
+                            <div class="w-20 h-20 rounded-3xl bg-amber-100 text-5xl flex items-center justify-center shadow-inner">
+                                🏆
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Pas 3 • Repte Final</span>
+                                <h3 class="text-xl font-bold text-slate-800 mt-2">Unit Quiz Challenge</h3>
+                                <p class="text-sm text-slate-500 mt-1">
+                                    8 preguntes mixtes per aconseguir les 3 estrelles i la medalla de la unitat!
+                                </p>
+                            </div>
+                            <span class="w-full py-2.5 rounded-2xl bg-amber-500 text-white font-bold text-base">
+                                Fer el Quiz ⭐
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 6. MODE 1: VOCABULARY (FLASHCARDS & MATCH)
+        // ==========================================
+        function getFilteredVocab(unit) {
+            const source = (appState.flashcardDeck && appState.flashcardDeck.length > 0) ? appState.flashcardDeck : unit.vocabulary;
+            if (appState.vocabCategoryFilter === 'all') return source;
+            return source.filter(v => v.category === appState.vocabCategoryFilter);
+        }
+
+        function setVocabCategoryFilter(cat) {
+            playSoundEffect('pop');
+            appState.vocabCategoryFilter = cat;
+            appState.flashcardDeck = shuffleArray(getCurrentUnit().vocabulary);
+            appState.flashcardIndex = 0;
+            appState.isCardFlipped = false;
+            const list = getFilteredVocab(getCurrentUnit());
+            if (list.length > 0) speakEnglish(list[0].en);
+            render();
+        }
+
+        function shuffleFlashcardsDeck() {
+            playSoundEffect('pop');
+            appState.flashcardDeck = shuffleArray(getCurrentUnit().vocabulary);
+            appState.flashcardIndex = 0;
+            appState.isCardFlipped = false;
+            const list = getFilteredVocab(getCurrentUnit());
+            if (list.length > 0) speakEnglish(list[0].en);
+            render();
+        }
+
+        function renderVocabView() {
+            const unit = getCurrentUnit();
+
+            return `
+                <div class="space-y-5 max-w-3xl mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="selectUnit('${unit.id}')" class="btn-kid bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold border-2 border-slate-200">
+                            ⬅️ Tornar
+                        </button>
+
+                        <div class="bg-white p-1.5 rounded-2xl border-2 border-sky-200 flex gap-1 shadow-sm">
+                            <button onclick="switchVocabSubmode('flashcards')" class="px-4 py-1.5 rounded-xl font-bold text-sm transition-colors ${appState.vocabSubmode === 'flashcards' ? 'bg-sky-500 text-white' : 'text-slate-600 hover:bg-sky-50'}">
+                                🃏 1. Targetes
+                            </button>
+                            <button onclick="switchVocabSubmode('match')" class="px-4 py-1.5 rounded-xl font-bold text-sm transition-colors ${appState.vocabSubmode === 'match' ? 'bg-sky-500 text-white' : 'text-slate-600 hover:bg-sky-50'}">
+                                🎯 2. Joc d'Aparellar
+                            </button>
+                        </div>
+                    </div>
+
+                    ${appState.vocabSubmode === 'flashcards' ? renderFlashcardsSubmode(unit) : renderMatchSubmode(unit)}
+                </div>
+            `;
+        }
+
+        function switchVocabSubmode(submode) {
+            playSoundEffect('pop');
+            appState.vocabSubmode = submode;
+            if (submode === 'match') initMatchGame();
+            else shuffleFlashcardsDeck();
+            render();
+        }
+
+        function renderFlashcardsSubmode(unit) {
+            const vocabList = getFilteredVocab(unit);
+            const item = vocabList[appState.flashcardIndex] || vocabList[0];
+            const progress = `${appState.flashcardIndex + 1} / ${vocabList.length}`;
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-200 text-center space-y-5">
+                    <!-- Filtre Key vs Cross-curricular -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setVocabCategoryFilter('all')" class="px-3 py-1 rounded-xl text-xs font-bold ${appState.vocabCategoryFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}">
+                                Tot (${unit.vocabulary.length})
+                            </button>
+                            <button onclick="setVocabCategoryFilter('key')" class="px-3 py-1 rounded-xl text-xs font-bold ${appState.vocabCategoryFilter === 'key' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800'}">
+                                Key Vocabulary
+                            </button>
+                            <button onclick="setVocabCategoryFilter('cross')" class="px-3 py-1 rounded-xl text-xs font-bold ${appState.vocabCategoryFilter === 'cross' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-800'}">
+                                Cross-curricular
+                            </button>
+                            <button onclick="shuffleFlashcardsDeck()" class="px-3 py-1 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700" title="Barrejar targetes">
+                                🔀 Barreja
+                            </button>
+                        </div>
+                        <span class="text-sm font-bold text-sky-600 bg-sky-50 px-3 py-1 rounded-full">
+                            ${progress}
+                        </span>
+                    </div>
+
+                    <!-- Targeta 3D -->
+                    <div onclick="flipFlashcard()" class="flip-card ${appState.isCardFlipped ? 'flipped' : ''} perspective-1000 w-full max-w-md mx-auto h-72 cursor-pointer">
+                        <div class="flip-card-inner relative w-full h-full">
+                            <!-- Frontal -->
+                            <div class="flip-card-front absolute inset-0 bg-gradient-to-b from-sky-50 to-white rounded-3xl border-4 border-sky-300 shadow-md flex flex-col items-center justify-center p-6">
+                                <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full mb-2 ${item.category === 'cross' ? 'bg-purple-100 text-purple-700' : 'bg-amber-100 text-amber-800'}">
+                                    ${item.category === 'cross' ? 'Cross-curricular' : 'Key Vocabulary'}
+                                </span>
+                                <span class="text-7xl sm:text-8xl mb-3 drop-shadow-sm">${item.emoji}</span>
+                                <h3 class="text-2xl sm:text-3xl font-bold text-slate-800">${item.en}</h3>
+                                <span class="mt-2 text-xs font-bold text-sky-500">Clica per girar 🔄</span>
+                            </div>
+
+                            <!-- Posterior -->
+                            <div class="flip-card-back absolute inset-0 bg-gradient-to-b from-amber-50 to-white rounded-3xl border-4 border-amber-300 shadow-md flex flex-col items-center justify-center p-6">
+                                <span class="text-5xl mb-2">${item.emoji}</span>
+                                <p class="text-xs font-bold text-amber-600 uppercase">Traducció:</p>
+                                <h3 class="text-2xl font-bold text-slate-800">${item.ca}</h3>
+                                <div class="mt-3 bg-white/80 p-3 rounded-2xl border border-amber-200 w-full">
+                                    <p class="text-xs font-bold text-slate-400 uppercase">Exemple del llibre:</p>
+                                    <p class="text-sm font-bold text-slate-700 mt-0.5">"${item.example}"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botons d'àudio -->
+                    <div class="flex flex-wrap justify-center gap-2.5">
+                        <button onclick="speakEnglish('${item.en.replace(/'/g, "\\'")}', this)" class="btn-kid bg-amber-400 hover:bg-amber-500 text-amber-950 px-5 py-2.5 rounded-2xl font-bold text-base inline-flex items-center gap-2">
+                            <span>🔊</span> Paraula: "${item.en}"
+                        </button>
+                        <button onclick="speakEnglish('${item.example.replace(/'/g, "\\'")}', this)" class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-900 px-4 py-2.5 rounded-2xl font-bold text-sm inline-flex items-center gap-1.5">
+                            <span>🗣️</span> Escolta exemple
+                        </button>
+                    </div>
+
+                    <!-- Navegació Anterior / Següent -->
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <button onclick="prevFlashcard()" ${appState.flashcardIndex === 0 ? 'disabled' : ''} class="btn-kid bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 px-5 py-2.5 rounded-2xl font-bold">
+                            ⬅️ Anterior
+                        </button>
+
+                        ${appState.flashcardIndex < vocabList.length - 1 ? `
+                            <button onclick="nextFlashcard()" class="btn-kid bg-sky-500 hover:bg-sky-600 text-white px-6 py-2.5 rounded-2xl font-bold">
+                                Següent ➡️
+                            </button>
+                        ` : `
+                            <div class="flex gap-2">
+                                <button onclick="shuffleFlashcardsDeck()" class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 px-4 py-2.5 rounded-2xl font-bold">
+                                    🔄 Nova ronda
+                                </button>
+                                <button onclick="switchVocabSubmode('match')" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2.5 rounded-2xl font-bold animate-bounce">
+                                    Jugar a Aparellar! 🎯
+                                </button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipFlashcard() {
+            playSoundEffect('pop');
+            appState.isCardFlipped = !appState.isCardFlipped;
+            render();
+        }
+
+        function prevFlashcard() {
+            if (appState.flashcardIndex > 0) {
+                playSoundEffect('pop');
+                appState.flashcardIndex--;
+                appState.isCardFlipped = false;
+                render();
+                speakEnglish(getFilteredVocab(getCurrentUnit())[appState.flashcardIndex].en);
+            }
+        }
+
+        function nextFlashcard() {
+            const vocab = getFilteredVocab(getCurrentUnit());
+            if (appState.flashcardIndex < vocab.length - 1) {
+                playSoundEffect('pop');
+                appState.flashcardIndex++;
+                appState.isCardFlipped = false;
+                render();
+                speakEnglish(vocab[appState.flashcardIndex].en);
+            }
+        }
+
+        // --- JOC D'APARELLAR ---
+        function initMatchGame() {
+            const unit = getCurrentUnit();
+            const shuffled = shuffleArray(unit.vocabulary).slice(0, 5);
+            appState.matchPairs = shuffled;
+            appState.matchedItems = [];
+            appState.matchMoves = 0;
+            appState.selectedMatchWord = null;
+            appState.selectedMatchEmoji = null;
+            appState.matchWordsOrder = shuffleArray(shuffled);
+            appState.matchEmojisOrder = shuffleArray(shuffled);
+        }
+
+        function renderMatchSubmode(unit) {
+            if (!appState.matchPairs || appState.matchPairs.length === 0) initMatchGame();
+            const allMatched = appState.matchedItems.length === appState.matchPairs.length;
+
+            if (allMatched) {
+                return `
+                    <div class="bg-white rounded-3xl p-8 shadow-xl border-4 border-emerald-300 text-center space-y-5">
+                        <div class="text-7xl animate-bounce">🎉</div>
+                        <h3 class="text-3xl font-bold text-emerald-600">Genial! Ho has aparellat tot en ${appState.matchMoves} intents!</h3>
+                        <p class="text-slate-600 text-lg">Ja domines el vocabulari de la unitat.</p>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="initMatchGame(); render();" class="btn-kid bg-sky-500 text-white px-6 py-3 rounded-2xl font-bold">
+                                🔄 Jugar amb altres paraules
+                            </button>
+                            <button onclick="startMode('grammar')" class="btn-kid bg-emerald-500 text-white px-6 py-3 rounded-2xl font-bold">
+                                Anar a Key Structures 🧩 ➡️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-200 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-800">Aparella paraula i imatge 🎯</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Toca la paraula en anglès i després el dibuix + significat.</p>
+                        </div>
+                        <span class="bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-xl text-sm">
+                            Intents: ${appState.matchMoves}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 sm:gap-6 max-w-2xl mx-auto">
+                        <div class="space-y-2.5">
+                            ${appState.matchWordsOrder.map(item => {
+                                const isMatched = appState.matchedItems.includes(item.en);
+                                const isSelected = appState.selectedMatchWord === item.en;
+                                return `
+                                    <button onclick="selectMatchWord('${item.en.replace(/'/g, "\\'")}')" ${isMatched ? 'disabled' : ''}
+                                        class="w-full py-3.5 px-3.5 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all flex items-center justify-between text-left
+                                        ${isMatched ? 'bg-emerald-100 border-emerald-300 text-emerald-700 opacity-50' :
+                                          isSelected ? 'bg-sky-500 border-sky-600 text-white scale-105 shadow-md' :
+                                          'bg-sky-50 hover:bg-sky-100 border-sky-200 text-slate-800'}">
+                                        <span>${item.en}</span>
+                                        <span>🔊</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${appState.matchEmojisOrder.map(item => {
+                                const isMatched = appState.matchedItems.includes(item.en);
+                                const isSelected = appState.selectedMatchEmoji === item.en;
+                                return `
+                                    <button onclick="selectMatchEmoji('${item.en.replace(/'/g, "\\'")}')" ${isMatched ? 'disabled' : ''}
+                                        class="w-full py-2.5 px-3 rounded-2xl border-2 transition-all flex items-center justify-center gap-2
+                                        ${isMatched ? 'bg-emerald-100 border-emerald-300 opacity-50' :
+                                          isSelected ? 'bg-amber-400 border-amber-500 scale-105 shadow-md' :
+                                          'bg-amber-50 hover:bg-amber-100 border-amber-200'}">
+                                        <span class="text-2xl sm:text-3xl">${item.emoji}</span>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-700 truncate">${item.ca.split('(')[0]}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatchWord(word) {
+            speakEnglish(word);
+            appState.selectedMatchWord = word;
+            checkMatchPair();
+            render();
+        }
+
+        function selectMatchEmoji(wordFromEmoji) {
+            appState.selectedMatchEmoji = wordFromEmoji;
+            checkMatchPair();
+            render();
+        }
+
+        function checkMatchPair() {
+            if (appState.selectedMatchWord && appState.selectedMatchEmoji) {
+                appState.matchMoves++;
+                if (appState.selectedMatchWord === appState.selectedMatchEmoji) {
+                    playSoundEffect('success');
+                    appState.matchedItems.push(appState.selectedMatchWord);
+                    appState.selectedMatchWord = null;
+                    appState.selectedMatchEmoji = null;
+                    if (appState.matchedItems.length === appState.matchPairs.length) triggerConfetti();
+                } else {
+                    playSoundEffect('error');
+                    showToast("Ui! Torna-ho a provar!", "🤔");
+                    setTimeout(() => {
+                        appState.selectedMatchWord = null;
+                        appState.selectedMatchEmoji = null;
+                        render();
+                    }, 400);
+                }
+            }
+        }
+
+        // ==========================================
+        // 7. MODE 2: GRAMMAR BUILDER
+        // ==========================================
+        function renderGrammarView() {
+            const unit = getCurrentUnit();
+            const exercises = (appState.grammarSession && appState.grammarSession.length > 0) ? appState.grammarSession : generateInfiniteGrammarExercises(unit);
+
+            if (appState.grammarIndex >= exercises.length) {
+                return `
+                    <div class="max-w-2xl mx-auto bg-white rounded-3xl p-8 shadow-xl border-4 border-emerald-300 text-center space-y-5">
+                        <div class="text-7xl animate-bounce">🌟</div>
+                        <h3 class="text-3xl font-bold text-emerald-600">Excel·lent! Has completat aquesta ronda de Key Structures!</h3>
+                        <p class="text-slate-600 text-lg">
+                            Pots continuar practicant amb exercicis infinits diferents o anar al repte final!
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-3 pt-3">
+                            <button onclick="continueInfiniteGrammar()" class="btn-kid bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 px-5 py-3 rounded-2xl font-bold">
+                                ♾️ Més exemples nous (Infinits)
+                            </button>
+                            <button onclick="startMode('quiz')" class="btn-kid bg-amber-500 text-white px-6 py-3 rounded-2xl font-bold">
+                                Anar al Unit Quiz Challenge 🏆 ➡️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const ex = exercises[appState.grammarIndex];
+            if (ex.type === 'order' && !ex.shuffledWords) {
+                ex.shuffledWords = shuffleArray(ex.words);
+            }
+
+            return `
+                <div class="max-w-3xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between">
+                        <button onclick="selectUnit('${unit.id}')" class="btn-kid bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold border-2 border-slate-200">
+                            ⬅️ Tornar
+                        </button>
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-4 py-1.5 rounded-2xl text-sm">
+                            Exercici ${appState.grammarIndex + 1} de ${exercises.length}
+                        </span>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-200 space-y-6">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full">
+                                🧩 Key Structures Builder
+                            </span>
+                            <button onclick="speakEnglish('${(ex.fullSentence || ex.answer).replace(/'/g, "\\'")}', this)" class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 px-3.5 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1.5">
+                                <span>🔊</span> Escolta la frase
+                            </button>
+                        </div>
+
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800">
+                            ${ex.prompt}
+                        </h3>
+
+                        ${ex.type === 'choice' ? `
+                            <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 text-center text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed">
+                                ${ex.sentenceBefore}
+                                <span class="inline-block min-w-[90px] px-3 py-1 mx-1 rounded-xl border-b-4 ${appState.grammarFeedback === 'correct' ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : 'bg-amber-100 border-amber-400 text-amber-800'}">
+                                    ${appState.grammarFeedback === 'correct' ? ex.answer : '___'}
+                                </span>
+                                ${ex.sentenceAfter}
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                                ${ex.options.map(opt => `
+                                    <button onclick="checkGrammarChoice('${opt.replace(/'/g, "\\'")}')" ${appState.grammarFeedback === 'correct' ? 'disabled' : ''}
+                                        class="btn-kid py-3.5 px-5 rounded-2xl font-bold text-xl border-2
+                                        ${appState.grammarFeedback === 'correct' && opt === ex.answer ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white hover:bg-emerald-50 text-slate-800 border-slate-200'}">
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="space-y-4">
+                                <div class="min-h-[68px] bg-slate-50 p-3.5 rounded-2xl border-3 border-dashed border-sky-300 flex flex-wrap items-center gap-2">
+                                    ${appState.grammarSelectedWords.length === 0 ? `<span class="text-slate-400 text-sm font-bold">Toca les paraules de sota en ordre...</span>` : ''}
+                                    ${appState.grammarSelectedWords.map((w, idx) => `
+                                        <button onclick="removeGrammarWord(${idx})" ${appState.grammarFeedback === 'correct' ? 'disabled' : ''}
+                                            class="bg-sky-500 text-white font-bold px-3.5 py-2 rounded-xl text-lg shadow-sm hover:bg-sky-600">
+                                            ${w}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                                    ${ex.shuffledWords.map((w, idx) => {
+                                        const usedCount = appState.grammarSelectedWords.filter(sw => sw === w).length;
+                                        const totalBeforeThis = ex.shuffledWords.slice(0, idx + 1).filter(sw => sw === w).length;
+                                        const isUsed = usedCount >= totalBeforeThis;
+
+                                        return `
+                                            <button onclick="addGrammarWord('${w.replace(/'/g, "\\'")}')" ${isUsed || appState.grammarFeedback === 'correct' ? 'disabled' : ''}
+                                                class="btn-kid px-4 py-2.5 rounded-2xl font-bold text-lg border-2
+                                                ${isUsed ? 'bg-slate-100 text-slate-300 border-slate-100 shadow-none' : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300'}">
+                                                ${w}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                ${appState.grammarFeedback !== 'correct' ? `
+                                    <div class="flex justify-center gap-3 pt-2">
+                                        <button onclick="clearGrammarWords()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-100">
+                                            Esborrar 🗑️
+                                        </button>
+                                        <button onclick="checkGrammarOrder()" ${appState.grammarSelectedWords.length !== ex.words.length ? 'disabled' : ''}
+                                            class="btn-kid bg-emerald-500 disabled:opacity-40 text-white px-6 py-2.5 rounded-2xl font-bold">
+                                            Comprovar ✔️
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `}
+
+                        ${appState.grammarFeedback === 'correct' ? `
+                            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl">🎉</span>
+                                    <div>
+                                        <p class="font-bold text-emerald-800 text-lg">Well done! Molt bé!</p>
+                                        <p class="text-sm font-semibold text-emerald-700">${ex.fullSentence || ex.answer}</p>
+                                    </div>
+                                </div>
+                                <button onclick="nextGrammarExercise()" class="btn-kid bg-emerald-600 text-white px-6 py-2.5 rounded-2xl font-bold shrink-0">
+                                    Següent ➡️
+                                </button>
+                            </div>
+                        ` : appState.grammarFeedback === 'wrong' ? `
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-start gap-3 animate-shake">
+                                <span class="text-2xl">💡</span>
+                                <div>
+                                    <p class="font-bold text-amber-900">Fixa't en aquesta pista:</p>
+                                    <p class="text-sm text-amber-800 mt-0.5">${ex.hint}</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkGrammarChoice(selectedOption) {
+            const exercises = appState.grammarSession;
+            const ex = exercises[appState.grammarIndex];
+            if (selectedOption === ex.answer) {
+                playSoundEffect('success');
+                appState.grammarFeedback = 'correct';
+                speakEnglish(ex.fullSentence);
+            } else {
+                playSoundEffect('error');
+                appState.grammarFeedback = 'wrong';
+            }
+            render();
+        }
+
+        function addGrammarWord(word) {
+            playSoundEffect('pop');
+            appState.grammarSelectedWords.push(word);
+            appState.grammarFeedback = null;
+            render();
+        }
+
+        function removeGrammarWord(index) {
+            playSoundEffect('pop');
+            appState.grammarSelectedWords.splice(index, 1);
+            appState.grammarFeedback = null;
+            render();
+        }
+
+        function clearGrammarWords() {
+            appState.grammarSelectedWords = [];
+            appState.grammarFeedback = null;
+            render();
+        }
+
+        function checkGrammarOrder() {
+            const exercises = appState.grammarSession;
+            const ex = exercises[appState.grammarIndex];
+            if (appState.grammarSelectedWords.join(' ') === ex.answer) {
+                playSoundEffect('success');
+                appState.grammarFeedback = 'correct';
+                speakEnglish(ex.answer);
+            } else {
+                playSoundEffect('error');
+                appState.grammarFeedback = 'wrong';
+            }
+            render();
+        }
+
+        function nextGrammarExercise() {
+            playSoundEffect('pop');
+            appState.grammarIndex++;
+            appState.grammarSelectedWords = [];
+            appState.grammarFeedback = null;
+            render();
+        }
+
+        function continueInfiniteGrammar() {
+            playSoundEffect('pop');
+            const unit = getCurrentUnit();
+            appState.grammarSession = generateInfiniteGrammarExercises(unit);
+            appState.grammarIndex = 0;
+            appState.grammarSelectedWords = [];
+            appState.grammarFeedback = null;
+            render();
+        }
+
+        // ==========================================
+        // 8. MODE 3: UNIT QUIZ CHALLENGE (8 PREGUNTES)
+        // ==========================================
+        function renderQuizView() {
+            const unit = getCurrentUnit();
+            const questions = (appState.quizSession && appState.quizSession.length > 0) ? appState.quizSession : generateInfiniteQuizQuestions(unit);
+
+            if (appState.quizIndex >= questions.length) {
+                const score = appState.quizScore;
+                let earnedStars = 0;
+                if (score >= 7) earnedStars = 3;
+                else if (score >= 5) earnedStars = 2;
+                else if (score >= 3) earnedStars = 1;
+
+                if (earnedStars > (appState.stars[unit.id] || 0)) {
+                    appState.stars[unit.id] = earnedStars;
+                    saveProgress();
+                }
+
+                if (earnedStars >= 2) {
+                    setTimeout(() => {
+                        playSoundEffect('win');
+                        triggerConfetti();
+                    }, 200);
+                }
+
+                return `
+                    <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 shadow-2xl border-4 border-amber-300 text-center space-y-6">
+                        <div class="text-6xl">${earnedStars === 3 ? '🏆' : earnedStars >= 1 ? '🎉' : '💪'}</div>
+                        <div>
+                            <span class="text-xs font-bold uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+                                ${unit.subtitle}
+                            </span>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-2">
+                                Has encertat ${score} de ${questions.length} preguntes!
+                            </h3>
+                        </div>
+
+                        <div class="bg-amber-50 py-4 px-6 rounded-2xl border-2 border-amber-200 inline-block">
+                            <div class="text-5xl tracking-widest">
+                                ${[1, 2, 3].map(i => i <= earnedStars ? '⭐' : '☆').join('')}
+                            </div>
+                            <p class="text-sm font-bold text-amber-800 mt-2">
+                                ${earnedStars === 3 ? `Medalla desbloquejada: ${unit.trophyName}!` :
+                                  earnedStars > 0 ? 'Molt bona feina! Encerta 7 o 8 preguntes per aconseguir les 3 estrelles.' :
+                                  'Torna-ho a intentar per guanyar estrelles!'}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="startMode('quiz')" class="btn-kid bg-sky-500 text-white px-5 py-3 rounded-2xl font-bold">
+                                🔄 Repetir Quiz amb preguntes noves
+                            </button>
+                            <button onclick="goHome()" class="btn-kid bg-emerald-500 text-white px-6 py-3 rounded-2xl font-bold">
+                                Triar una altra Unitat 🏠
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const q = questions[appState.quizIndex];
+
+            return `
+                <div class="max-w-2xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between">
+                        <button onclick="selectUnit('${unit.id}')" class="btn-kid bg-white text-slate-700 px-4 py-2 rounded-2xl font-bold border-2 border-slate-200">
+                            ⬅️ Sortir
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-100 text-amber-800 font-bold px-3.5 py-1.5 rounded-2xl text-sm">
+                                Pregunta ${appState.quizIndex + 1} / ${questions.length}
+                            </span>
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3.5 py-1.5 rounded-2xl text-sm">
+                                Punts: ${appState.quizScore}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-200 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-amber-600 bg-amber-50 px-3 py-1 rounded-full">
+                                🏆 Unit Quiz Challenge
+                            </span>
+                            <button onclick="speakEnglish('${q.audio.replace(/'/g, "\\'")}', this)" class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 px-3.5 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1.5">
+                                <span>🔊</span> Escolta
+                            </button>
+                        </div>
+
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 text-center py-2">
+                            ${q.question}
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            ${q.options.map(opt => {
+                                let btnClass = "bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-800";
+                                if (appState.quizAnswered) {
+                                    if (opt === q.answer) btnClass = "bg-emerald-500 border-emerald-600 text-white";
+                                    else if (opt === appState.quizSelectedOption) btnClass = "bg-rose-500 border-rose-600 text-white";
+                                    else btnClass = "bg-slate-100 border-slate-200 text-slate-400 opacity-60";
+                                }
+
+                                return `
+                                    <button onclick="answerQuizQuestion('${opt.replace(/'/g, "\\'")}')" ${appState.quizAnswered ? 'disabled' : ''}
+                                        class="btn-kid p-4 rounded-2xl font-bold text-base sm:text-lg border-2 transition-all text-center ${btnClass}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${appState.quizAnswered ? `
+                            <div class="pt-2 text-center">
+                                <button onclick="nextQuizQuestion()" class="btn-kid bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-2xl font-bold text-lg">
+                                    ${appState.quizIndex < questions.length - 1 ? 'Següent Pregunta ➡️' : 'Veure Resultats 🏆'}
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerQuizQuestion(selectedOpt) {
+            if (appState.quizAnswered) return;
+            const questions = appState.quizSession;
+            const q = questions[appState.quizIndex];
+            appState.quizAnswered = true;
+            appState.quizSelectedOption = selectedOpt;
+
+            if (selectedOpt === q.answer) {
+                playSoundEffect('success');
+                appState.quizScore++;
+            } else {
+                playSoundEffect('error');
+            }
+            speakEnglish(q.answer);
+            render();
+        }
+
+        function nextQuizQuestion() {
+            playSoundEffect('pop');
+            appState.quizIndex++;
+            appState.quizAnswered = false;
+            appState.quizSelectedOption = null;
+            render();
+        }
+
+        // ==========================================
+        // 9. MODALS (TROFEUS I KEY STRUCTURES CHEAT SHEET)
+        // ==========================================
+        function openCheatSheet() {
+            playSoundEffect('pop');
+            const unit = getCurrentUnit();
+            document.getElementById('cheatsheet-title').innerHTML = `<span>📖</span> Key Structures • Unit ${unit.badgeText}`;
+            document.getElementById('cheatsheet-list').innerHTML = unit.keyStructures.map(st => `
+                <button onclick="speakEnglish('${st.en.replace(/'/g, "\\'")}', this)" class="w-full text-left p-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 flex items-center justify-between gap-3 transition-all">
+                    <div>
+                        <p class="font-bold text-slate-800 text-base">${st.en}</p>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">${st.ca}</p>
+                    </div>
+                    <span class="text-xl shrink-0">🔊</span>
+                </button>
+            `).join('');
+
+            const modal = document.getElementById('cheatsheet-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheatSheet() {
+            const modal = document.getElementById('cheatsheet-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openTrophiesModal() {
+            playSoundEffect('pop');
+            const grid = document.getElementById('trophies-grid');
+            grid.innerHTML = UNITS_DATA.map(unit => {
+                const stars = appState.stars[unit.id] || 0;
+                const unlocked = stars === 3;
+                return `
+                    <div class="p-3 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1
+                        ${unlocked ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-60'}">
+                        <span class="text-3xl ${unlocked ? '' : 'grayscale'}">${unit.badgeIcon}</span>
+                        <span class="text-xs font-bold text-slate-700 leading-tight mt-1">${unit.trophyName}</span>
+                        <span class="text-[11px] font-bold text-slate-400">Unit ${unit.badgeText}</span>
+                        <span class="text-xs text-amber-500 font-bold">
+                            ${[1, 2, 3].map(i => i <= stars ? '⭐' : '☆').join('')}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('trophies-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTrophiesModal() {
+            const modal = document.getElementById('trophies-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetProgress() {
+            appState.stars = { S: 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, F: 0 };
+            saveProgress();
+            openTrophiesModal();
+            render();
+            showToast("Progrés reiniciat a 0 estrelles.", "🔄");
+        }
+
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>
